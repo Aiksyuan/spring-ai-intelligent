@@ -1,8 +1,8 @@
 package com.intelligent.common.result;
 
-import lombok.Data;
+import lombok.Getter;
 
-@Data
+@Getter
 public class Result<T> {
 
     private int code;
