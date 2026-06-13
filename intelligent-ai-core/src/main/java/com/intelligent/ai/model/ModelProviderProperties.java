@@ -1,6 +1,7 @@
 package com.intelligent.ai.model;
 
 import lombok.Data;
+import lombok.ToString;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ public class ModelProviderProperties {
     public static class Provider {
         private String name;
         private String baseUrl;
+        @ToString.Exclude
         private String apiKey;
         private List<ModelEntry> models = new ArrayList<>();
     }

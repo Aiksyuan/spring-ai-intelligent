@@ -4,6 +4,8 @@ import com.intelligent.common.exception.BizException;
 import com.intelligent.common.result.ErrorCode;
 import org.springframework.ai.chat.client.ChatClient;
 
+import java.util.List;
+
 public class ModelRouter {
 
     private final ModelProviderRegistry registry;
@@ -20,7 +22,7 @@ public class ModelRouter {
         return client;
     }
 
-    public java.util.List<ModelInfo> listModels() {
+    public List<ModelInfo> listModels() {
         return registry.listModels();
     }
 }
