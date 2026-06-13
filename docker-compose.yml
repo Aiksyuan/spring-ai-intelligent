@@ -1,0 +1,15 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: intelligent-mysql
+    ports:
+      - "13306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: intelligent
+    volumes:
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+      - intelligent-mysql-data:/var/lib/mysql
+
+volumes:
+  intelligent-mysql-data:
