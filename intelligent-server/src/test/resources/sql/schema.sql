@@ -9,3 +9,29 @@ CREATE TABLE IF NOT EXISTS t_user (
     UNIQUE KEY uk_username (username)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4 COMMENT '用户表';
+
+CREATE TABLE IF NOT EXISTS t_conversation (
+    id             BIGINT       NOT NULL PRIMARY KEY,
+    user_id        BIGINT       NOT NULL,
+    title          VARCHAR(100) NOT NULL DEFAULT '新会话',
+    model_provider VARCHAR(32)  NOT NULL,
+    model_name     VARCHAR(64)  NOT NULL,
+    deleted        TINYINT      NOT NULL DEFAULT 0,
+    created_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_user (user_id, deleted)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT '会话表';
+
+CREATE TABLE IF NOT EXISTS t_message (
+    id              BIGINT      NOT NULL PRIMARY KEY,
+    conversation_id BIGINT      NOT NULL,
+    role            VARCHAR(16) NOT NULL,
+    content         MEDIUMTEXT  NOT NULL,
+    media_url       VARCHAR(512) NULL,
+    token_usage     VARCHAR(128) NULL,
+    interrupted     TINYINT     NOT NULL DEFAULT 0,
+    created_time    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_conversation (conversation_id, id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT '消息表';
