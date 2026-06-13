@@ -1,0 +1,15 @@
+### 注册
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{"username": "demo", "password": "demo123456", "nickname": "Demo"}
+
+### 登录（复制返回的 token 用于下方请求）
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "demo", "password": "demo123456"}
+
+### 当前用户
+GET http://localhost:8080/api/auth/me
+Authorization: Bearer {{token}}
