@@ -1,7 +1,6 @@
 package com.intelligent.server.filter;
 
 import com.intelligent.common.context.UserContext;
-import com.intelligent.common.exception.BizException;
 import com.intelligent.common.util.JwtUtil;
 import com.intelligent.server.config.JwtProperties;
 import jakarta.servlet.FilterChain;
@@ -37,8 +36,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 var authentication =
                         new UsernamePasswordAuthenticationToken(payload.username(), null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch (BizException ignored) {
-                // token 无效则不设置认证，由 Security 的 entryPoint 统一返回 401
+            } catch (Exception ignored) {
+                // token 无效（含 JwtUtil 抛出的 BizException 及任何解析异常）则不设置认证，
+                // 由 Security 的 entryPoint 统一返回 401，避免异常上抛变成 500
             }
         }
         try {
