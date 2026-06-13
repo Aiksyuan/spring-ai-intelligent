@@ -104,6 +104,15 @@ class ConversationControllerTest {
         mockMvc.perform(get("/api/conversations/" + id + "/messages")
                         .header("Authorization", "Bearer " + attacker))
                 .andExpect(jsonPath("$.code").value(org.hamcrest.Matchers.not(0)));
+
+        // 攻击者删除他人会话应失败
+        mockMvc.perform(delete("/api/conversations/" + id)
+                        .header("Authorization", "Bearer " + attacker))
+                .andExpect(jsonPath("$.code").value(org.hamcrest.Matchers.not(0)));
+
+        // 确认会话仍存在且归属 owner（owner 仍能查到）
+        mockMvc.perform(get("/api/conversations").header("Authorization", "Bearer " + owner))
+                .andExpect(jsonPath("$.data.length()").value(1));
     }
 
     @Test
