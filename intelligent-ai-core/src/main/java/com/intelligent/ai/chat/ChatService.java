@@ -25,40 +25,43 @@ public class ChatService {
 
     public Flux<ServerSentEvent<String>> stream(String provider, String model,
                                                 Long conversationId, String content, Long userId) {
-        // 1. 落库 user 消息
-        insertMessage(conversationId, "user", content, null, false);
+        // 整体包进 defer，使落库等副作用在订阅时（而非装配时）执行，且按订阅隔离累积状态
+        return Flux.defer(() -> {
+            // 1. 落库 user 消息
+            insertMessage(conversationId, "user", content, null, false);
 
-        StringBuilder full = new StringBuilder();
-        long assistantId = IdUtil.getSnowflakeNextId();
-        AtomicReference<ChatResponse> last = new AtomicReference<>();
+            StringBuilder full = new StringBuilder();
+            long assistantId = IdUtil.getSnowflakeNextId();
+            AtomicReference<ChatResponse> last = new AtomicReference<>();
 
-        Flux<ServerSentEvent<String>> body = modelRouter.route(provider, model)
-                .prompt()
-                .user(content)
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(conversationId)))
-                .stream()
-                .chatResponse()
-                .mapNotNull(resp -> {
-                    last.set(resp);
-                    String delta = resp.getResult() != null && resp.getResult().getOutput() != null
-                            ? resp.getResult().getOutput().getText() : null;
-                    if (delta == null || delta.isEmpty()) {
-                        return null;
-                    }
-                    full.append(delta);
-                    return sse(SseEvent.MESSAGE, delta);
-                });
+            Flux<ServerSentEvent<String>> body = modelRouter.route(provider, model)
+                    .prompt()
+                    .user(content)
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(conversationId)))
+                    .stream()
+                    .chatResponse()
+                    .mapNotNull(resp -> {
+                        last.set(resp);
+                        String delta = resp.getResult() != null && resp.getResult().getOutput() != null
+                                ? resp.getResult().getOutput().getText() : null;
+                        if (delta == null || delta.isEmpty()) {
+                            return null;
+                        }
+                        full.append(delta);
+                        return sse(SseEvent.MESSAGE, delta);
+                    });
 
-        return body
-                .concatWith(Flux.defer(() -> {
-                    String usageJson = usageJson(last.get());
-                    insertAssistant(assistantId, conversationId, full.toString(), usageJson, false);
-                    return Flux.just(sse(SseEvent.DONE, doneJson(assistantId, last.get())));
-                }))
-                .onErrorResume(err -> {
-                    insertAssistant(assistantId, conversationId, full.toString(), null, true);
-                    return Flux.just(sse(SseEvent.ERROR, readable(err)));
-                });
+            return body
+                    .concatWith(Flux.defer(() -> {
+                        String usageJson = usageJson(last.get());
+                        insertAssistant(assistantId, conversationId, full.toString(), usageJson, false);
+                        return Flux.just(sse(SseEvent.DONE, doneJson(assistantId, last.get())));
+                    }))
+                    .onErrorResume(err -> {
+                        insertAssistant(assistantId, conversationId, full.toString(), null, true);
+                        return Flux.just(sse(SseEvent.ERROR, readable(err)));
+                    });
+        });
     }
 
     private void insertMessage(Long convId, String role, String content, String usage, boolean interrupted) {
