@@ -64,7 +64,7 @@ spring-ai-intelligent/
 ### 5.1 对话与记忆
 
 - 数据模型：user 1:N conversation 1:N message（role: user/assistant/system）。
-- 记忆：自定义 `MySQLChatMemoryRepository` 实现 `ChatMemoryRepository` 接口，底层即 message 表（持久化与记忆同一份数据）。`MessageWindowChatMemory` 窗口默认 20 条，经 `MessageChatMemoryAdvisor` 挂入 ChatClient，conversationId 为记忆 key。
+- 记忆（双存储）：记忆窗口用 Spring AI 官方 `JdbcChatMemoryRepository`（starter 自动建 `SPRING_AI_CHAT_MEMORY` 表并管理滚动窗口），`MessageWindowChatMemory` 窗口默认 20 条，经 `MessageChatMemoryAdvisor` 挂入 ChatClient，conversationId 为记忆 key；`t_message` 表由 ChatService 独立写入全量业务记录（用于会话历史展示）。选用双存储而非自定义 Repository 复用单表，因为 `MessageWindowChatMemory.add()` 会把裁剪后的窗口整体 saveAll 回 Repository（JDBC 实现先删后插），单表复用会导致业务历史被截断到最近 20 条。两份存储各自语义清晰、互不干扰。
 - 流式：Controller 返回 `Flux<ServerSentEvent<String>>`，事件类型：
   - `message`：增量内容
   - `tool`：工具调用提示（前端展示"正在调用 xx 工具"）
