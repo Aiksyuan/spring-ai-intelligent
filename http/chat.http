@@ -1,0 +1,27 @@
+### 登录拿 token
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "demo", "password": "demo123456"}
+
+### 可用模型列表
+GET http://localhost:8080/api/models
+Authorization: Bearer {{token}}
+
+### 新建会话
+POST http://localhost:8080/api/conversations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"title": "测试会话", "provider": "glm", "model": "glm-5.1"}
+
+### 流式问答（需配置真实 GLM_API_KEY 环境变量）
+POST http://localhost:8080/api/chat/stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"conversationId": {{convId}}, "content": "用一句话介绍杭州", "provider": "glm", "model": "glm-5.1"}
+
+### 会话消息历史
+GET http://localhost:8080/api/conversations/{{convId}}/messages
+Authorization: Bearer {{token}}
