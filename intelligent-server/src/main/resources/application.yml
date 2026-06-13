@@ -9,6 +9,12 @@ spring:
     username: root
     password: root123
     driver-class-name: com.mysql.cj.jdbc.Driver
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
 
 mybatis:
   configuration:
@@ -18,6 +24,22 @@ app:
   jwt:
     secret: dev-only-secret-change-in-prod-0123456789abcdef
     expire-minutes: 10080
+  ai:
+    providers:
+      - name: glm
+        base-url: https://open.bigmodel.cn/api/paas/v4
+        api-key: ${GLM_API_KEY:dummy-key}
+        models:
+          - name: glm-5.1
+            vision: true
+            tools: true
+      - name: minimax
+        base-url: https://api.minimaxi.com/v1
+        api-key: ${MINIMAX_API_KEY:dummy-key}
+        models:
+          - name: minimax-3
+            vision: false
+            tools: true
 
 logging:
   level:
