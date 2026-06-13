@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: intelligent-server
+  datasource:
+    url: jdbc:mysql://localhost:13306/intelligent?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    secret: dev-only-secret-change-in-prod-0123456789abcdef
+    expire-minutes: 10080
+
+logging:
+  level:
+    com.intelligent: debug
