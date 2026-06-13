@@ -1,6 +1,7 @@
 package com.intelligent.common.util;
 
 import cn.hutool.jwt.JWT;
+import cn.hutool.jwt.JWTHeader;
 import cn.hutool.jwt.JWTUtil;
 import com.intelligent.common.exception.BizException;
 import com.intelligent.common.result.ErrorCode;
@@ -12,6 +13,7 @@ public class JwtUtil {
 
     private static final String CLAIM_USER_ID = "userId";
     private static final String CLAIM_USERNAME = "username";
+    private static final String ALLOWED_ALG = "HS256";
 
     private JwtUtil() {
     }
@@ -31,6 +33,10 @@ public class JwtUtil {
     public static TokenPayload parse(String token, String secret) {
         try {
             JWT jwt = JWTUtil.parseToken(token).setKey(secret.getBytes(StandardCharsets.UTF_8));
+            Object alg = jwt.getHeader(JWTHeader.ALGORITHM);
+            if (!ALLOWED_ALG.equalsIgnoreCase(alg == null ? null : alg.toString())) {
+                throw new BizException(ErrorCode.UNAUTHORIZED);
+            }
             if (!jwt.validate(0)) {
                 throw new BizException(ErrorCode.UNAUTHORIZED);
             }
