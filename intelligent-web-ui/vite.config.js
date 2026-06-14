@@ -16,5 +16,13 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: true,
     setupFiles: ['./test/setup.js'],
+    poolOptions: {
+      threads: {
+        execArgv: ['--localstorage-file=/tmp/vitest-ls.json'],
+      },
+      forks: {
+        execArgv: ['--localstorage-file=/tmp/vitest-ls.json'],
+      },
+    },
   },
 });
