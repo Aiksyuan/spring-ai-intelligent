@@ -98,7 +98,7 @@ class ChatFlowTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"provider\":\"glm\",\"model\":\"glm-5.1\"}"))
                 .andReturn().getResponse().getContentAsString();
-        Number convId = JsonPath.read(created, "$.data.id");
+        String convId = JsonPath.read(created, "$.data.id");
 
         // SSE 流式问答（异步：先拿 mvcResult 再 asyncDispatch）
         MvcResult mvcResult = mockMvc.perform(post("/api/chat/stream")

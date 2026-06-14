@@ -100,7 +100,7 @@ public class ChatService {
 
     private static String doneJson(long messageId, ChatResponse resp) {
         String usage = usageJson(resp);
-        return "{\"messageId\":" + messageId + ",\"usage\":" + (usage == null ? "null" : usage) + "}";
+        return "{\"messageId\":\"" + messageId + "\",\"usage\":" + (usage == null ? "null" : usage) + "}";
     }
 
     private static String readable(Throwable err) {
