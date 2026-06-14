@@ -9,12 +9,21 @@ spring:
     username: root
     password: root123
     driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
   ai:
     chat:
       memory:
         repository:
           jdbc:
             initialize-schema: always
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:dummy-key}
+      embedding:
+        options:
+          model: text-embedding-v3
 
 mybatis:
   configuration:
@@ -24,6 +33,17 @@ app:
   jwt:
     secret: dev-only-secret-change-in-prod-0123456789abcdef
     expire-minutes: 10080
+  rag:
+    vector-store:
+      type: redis
+      host: localhost
+      port: 16379
+    retrieval:
+      top-k: 5
+      similarity-threshold: 0.5
+    index-name: intelligent-kb
+  storage:
+    local-dir: ./data/uploads
   ai:
     providers:
       - name: glm
