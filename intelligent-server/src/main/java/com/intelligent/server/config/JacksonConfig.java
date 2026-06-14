@@ -19,6 +19,8 @@ public class JacksonConfig {
             SimpleModule module = new SimpleModule();
             module.addSerializer(Long.class, ToStringSerializer.instance);
             module.addSerializer(Long.TYPE, ToStringSerializer.instance);
+            // 必须用 modulesToInstall（保留 findWellKnownModules=true，JavaTimeModule 仍自动注册）；
+            // 用 modules() 会替换全部模块导致 LocalDateTime 序列化失败
             builder.modulesToInstall(module);
         };
     }
