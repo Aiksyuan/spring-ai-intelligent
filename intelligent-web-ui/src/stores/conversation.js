@@ -9,6 +9,8 @@ export const useConversationStore = defineStore('conversation', {
     currentId: null,
     messages: [],
     streaming: false,
+    // 记录当前流式输出归属哪个会话，防止切换会话后旧流的增量串到新会话
+    streamingConversationId: null,
   }),
   actions: {
     async loadModels() {
@@ -25,7 +27,13 @@ export const useConversationStore = defineStore('conversation', {
     },
     async select(id) {
       this.currentId = id;
-      this.messages = await convApi.listMessages(id);
+      this.streaming = false; // 切换会话即不再处于（前一会话的）流式状态，避免 UI 永久锁定
+      this.messages = [];
+      const msgs = await convApi.listMessages(id);
+      // 快速连续切换时，只采用仍是当前会话的那次加载结果，避免旧请求后到覆盖
+      if (this.currentId === id) {
+        this.messages = msgs;
+      }
     },
     async rename(id, title) {
       await convApi.renameConversation(id, title);
@@ -44,10 +52,15 @@ export const useConversationStore = defineStore('conversation', {
       this.messages.push({ id: `tmp-u-${Date.now()}`, role: 'user', content });
     },
     startAssistant() {
+      this.streamingConversationId = this.currentId;
       this.messages.push({ id: `tmp-a-${Date.now()}`, role: 'assistant', content: '' });
       this.streaming = true;
     },
     appendDelta(text) {
+      // 增量只追加到发起流式的那个会话；若用户已切走则丢弃，防止串台污染
+      if (this.currentId !== this.streamingConversationId) {
+        return;
+      }
       const last = this.messages[this.messages.length - 1];
       if (last && last.role === 'assistant') {
         last.content += text;
@@ -55,6 +68,7 @@ export const useConversationStore = defineStore('conversation', {
     },
     finishStreaming() {
       this.streaming = false;
+      this.streamingConversationId = null;
     },
   },
 });

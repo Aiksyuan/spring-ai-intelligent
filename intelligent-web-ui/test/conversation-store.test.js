@@ -50,6 +50,18 @@ describe('conversation store', () => {
     expect(store.messages[1]).toMatchObject({ role: 'assistant', content: '你好，世界' });
   });
 
+  it('appendDelta ignores deltas after switching to another conversation', async () => {
+    convApi.listMessages.mockResolvedValue([]);
+    const store = useConversationStore();
+    await store.select('A');
+    store.startAssistant();        // 流式归属会话 A
+    store.appendDelta('属于A');
+    await store.select('B');       // 用户切到会话 B（A 的流仍在跑）
+    store.appendDelta('迟到的A增量');
+    // B 的消息不应被 A 的迟到增量污染
+    expect(store.messages.every((m) => !m.content?.includes('迟到的A增量'))).toBe(true);
+  });
+
   it('streaming flag toggles', () => {
     const store = useConversationStore();
     expect(store.streaming).toBe(false);
