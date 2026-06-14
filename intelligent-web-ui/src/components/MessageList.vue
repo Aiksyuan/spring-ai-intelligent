@@ -28,11 +28,14 @@ function render(content) {
   return md.render(content || '');
 }
 
-// 流式追加时自动滚到底
-watch(() => props.messages.map((m) => m.content).join('|'), async () => {
-  await nextTick();
-  if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
-});
+// 流式追加时自动滚到底：只盯消息条数与最后一条内容长度，O(1) 信号，避免全量 join 的 GC 压力
+watch(
+  () => `${props.messages.length}|${props.messages[props.messages.length - 1]?.content?.length ?? 0}`,
+  async () => {
+    await nextTick();
+    if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
+  },
+);
 </script>
 
 <style scoped>

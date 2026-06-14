@@ -53,34 +53,45 @@ onMounted(async () => {
   await store.loadConversations();
 });
 
+// 仅按第一个冒号拆分，避免模型名本身含冒号时被截断（provider 不含冒号）
+function splitModel(value) {
+  const idx = value.indexOf(':');
+  return [value.slice(0, idx), value.slice(idx + 1)];
+}
+
+function abortStream() {
+  if (currentStream) {
+    currentStream.abort();
+    currentStream = null;
+  }
+}
+
 async function onNew() {
   if (!currentModel.value) { ElMessage.warning('请先选择模型'); return; }
-  const [provider, model] = currentModel.value.split(':');
+  const [provider, model] = splitModel(currentModel.value);
   await store.create(provider, model);
 }
 
 async function onDelete(id) {
+  // 删除的若是正在流式输出的当前会话，先中止流，避免 SSE 连接悬挂、服务端继续生成
+  if (id === store.currentId) {
+    abortStream();
+  }
   await store.remove(id);
 }
 
 // Abort any in-flight stream then switch conversation
 function onSelect(id) {
-  if (currentStream) {
-    currentStream.abort();
-    currentStream = null;
-  }
+  abortStream();
   store.select(id);
 }
 
 function onSend(content) {
   if (!currentModel.value) { ElMessage.warning('请先选择模型'); return; }
-  const [provider, model] = currentModel.value.split(':');
+  const [provider, model] = splitModel(currentModel.value);
 
   // Abort previous in-flight stream before starting a new one
-  if (currentStream) {
-    currentStream.abort();
-    currentStream = null;
-  }
+  abortStream();
 
   store.pushUser(content);
   store.startAssistant();
