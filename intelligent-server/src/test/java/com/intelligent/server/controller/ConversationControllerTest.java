@@ -59,7 +59,7 @@ class ConversationControllerTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.id").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
-        Number id = JsonPath.read(created, "$.data.id");
+        String id = JsonPath.read(created, "$.data.id");
 
         mockMvc.perform(get("/api/conversations").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -92,7 +92,7 @@ class ConversationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"provider\":\"glm\",\"model\":\"glm-5.1\"}"))
                 .andReturn().getResponse().getContentAsString();
-        Number id = JsonPath.read(created, "$.data.id");
+        String id = JsonPath.read(created, "$.data.id");
 
         // 攻击者改名 / 查消息 应失败（非 code 0）
         mockMvc.perform(put("/api/conversations/" + id)

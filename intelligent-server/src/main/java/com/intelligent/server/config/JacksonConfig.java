@@ -1,0 +1,25 @@
+package com.intelligent.server.config;
+
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 雪花 ID 为 64 位 Long，超过 JS Number.MAX_SAFE_INTEGER（2^53-1），浏览器 JSON.parse 丢精度。
+ * 全局把 Long/long 序列化为 String，使 API 对 JS 客户端安全。
+ */
+@Configuration
+public class JacksonConfig {
+
+    @Bean
+    public Jackson2ObjectMapperBuilderCustomizer longToStringCustomizer() {
+        return builder -> {
+            SimpleModule module = new SimpleModule();
+            module.addSerializer(Long.class, ToStringSerializer.instance);
+            module.addSerializer(Long.TYPE, ToStringSerializer.instance);
+            builder.modulesToInstall(module);
+        };
+    }
+}
