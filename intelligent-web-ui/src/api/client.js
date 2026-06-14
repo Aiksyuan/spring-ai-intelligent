@@ -43,6 +43,8 @@ instance.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       handleUnauthorized(unauthorizedRedirect);
     }
+    // 401 已触发跳转登录，这里仍 reject 是有意为之：让调用方的 await 不会静默成功；
+    // 跳转后页面卸载，多数 .catch 不会执行，无重复提示问题。
     const msg = error.response?.data?.message || error.message || '网络错误';
     return Promise.reject(new Error(msg));
   },
