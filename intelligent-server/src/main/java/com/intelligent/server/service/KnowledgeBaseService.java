@@ -13,15 +13,11 @@ import com.intelligent.domain.entity.KnowledgeBase;
 import com.intelligent.domain.mapper.KbDocumentMapper;
 import com.intelligent.domain.mapper.KnowledgeBaseMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.nio.file.Path;
 import java.util.List;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class KnowledgeBaseService {
@@ -31,6 +27,7 @@ public class KnowledgeBaseService {
     private final FileStorage fileStorage;
     private final DocumentEtlService etlService;
     private final RagRetrievalService retrievalService;
+    private final AsyncDocumentIngestor asyncIngestor;
 
     public KbVO create(CreateKbRequest req) {
         KnowledgeBase kb = new KnowledgeBase();
@@ -71,22 +68,9 @@ public class KnowledgeBaseService {
         doc.setFilePath(stored);
         doc.setStatus("PARSING");
         docMapper.insert(doc);
-        // 异步解析入库
-        asyncIngest(doc.getId(), kbId, userId, doc.getFilename(), fileStorage.resolve(stored));
+        // 异步解析入库（经独立 bean 调用，确保 @Async 代理生效，不阻塞上传请求）
+        asyncIngestor.ingest(doc.getId(), kbId, userId, doc.getFilename(), fileStorage.resolve(stored));
         return KbDocumentVO.from(docMapper.selectById(doc.getId()));
-    }
-
-    @Async
-    public void asyncIngest(Long docId, Long kbId, Long userId, String filename, Path file) {
-        try {
-            int chunks = etlService.ingest(docId, kbId, userId, filename, file);
-            docMapper.updateStatus(docId, "READY", chunks, null);
-        } catch (Exception e) {
-            log.error("文档解析失败 docId={}", docId, e);
-            String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-            docMapper.updateStatus(docId, "FAILED", null,
-                    reason.length() > 500 ? reason.substring(0, 500) : reason);
-        }
     }
 
     public List<KbDocumentVO> listDocuments(Long kbId) {
