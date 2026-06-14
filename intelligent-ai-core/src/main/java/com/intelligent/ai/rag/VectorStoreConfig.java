@@ -17,11 +17,19 @@ import redis.clients.jedis.JedisPooled;
 @EnableConfigurationProperties(RagProperties.class)
 public class VectorStoreConfig {
 
+    // JedisPooled / MilvusServiceClient 提为独立 @Bean，让 Spring 在容器关闭时调用其 close()，
+    // 避免作为局部变量创建导致连接池/客户端泄漏。
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "app.rag.vector-store.type", havingValue = "redis", matchIfMissing = true)
+    public JedisPooled jedisPooled(RagProperties props) {
+        return new JedisPooled(props.getVectorStore().getHost(), props.getVectorStore().getPort());
+    }
+
     @Bean
     @ConditionalOnProperty(name = "app.rag.vector-store.type", havingValue = "redis", matchIfMissing = true)
-    public VectorStore redisVectorStore(EmbeddingModel embeddingModel, RagProperties props) {
-        JedisPooled jedis = new JedisPooled(props.getVectorStore().getHost(), props.getVectorStore().getPort());
-        return RedisVectorStore.builder(jedis, embeddingModel)
+    public VectorStore redisVectorStore(JedisPooled jedisPooled, EmbeddingModel embeddingModel, RagProperties props) {
+        return RedisVectorStore.builder(jedisPooled, embeddingModel)
                 .indexName(props.getIndexName())
                 .metadataFields(
                         MetadataField.tag("kbId"),
@@ -32,14 +40,19 @@ public class VectorStoreConfig {
                 .build();
     }
 
-    @Bean
+    @Bean(destroyMethod = "close")
     @ConditionalOnProperty(name = "app.rag.vector-store.type", havingValue = "milvus")
-    public VectorStore milvusVectorStore(EmbeddingModel embeddingModel, RagProperties props) {
+    public MilvusServiceClient milvusServiceClient(RagProperties props) {
         ConnectParam connectParam = ConnectParam.newBuilder()
                 .withHost(props.getVectorStore().getMilvusHost())
                 .withPort(props.getVectorStore().getMilvusPort())
                 .build();
-        MilvusServiceClient milvusClient = new MilvusServiceClient(connectParam);
+        return new MilvusServiceClient(connectParam);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.rag.vector-store.type", havingValue = "milvus")
+    public VectorStore milvusVectorStore(MilvusServiceClient milvusClient, EmbeddingModel embeddingModel, RagProperties props) {
         return MilvusVectorStore.builder(milvusClient, embeddingModel)
                 .collectionName(props.getVectorStore().getCollection())
                 .initializeSchema(true)

@@ -54,7 +54,8 @@ class VectorStoreConfigTest {
                             SearchRequest.builder().query("检索增强").topK(5)
                                     .filterExpression("kbId == '1'").build());
                     assertThat(hits).isNotEmpty();
-                    assertThat(hits.get(0).getMetadata().get("kbId")).isEqualTo("1");
+                    // 过滤须排他：所有命中都应是 kbId==1，kbId==2 的文档不得出现
+                    assertThat(hits).allMatch(d -> "1".equals(d.getMetadata().get("kbId")));
                 });
     }
 }
