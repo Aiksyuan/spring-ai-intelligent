@@ -1,6 +1,7 @@
 package com.intelligent.ai.chat;
 
 import com.intelligent.ai.model.ModelRouter;
+import com.intelligent.ai.rag.RagRetrievalService;
 import com.intelligent.domain.entity.Message;
 import com.intelligent.domain.mapper.MessageMapper;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,6 +34,8 @@ class ChatServiceTest {
     MessageMapper messageMapper;
     @Mock
     ChatModel chatModel;
+    @Mock
+    RagRetrievalService ragRetrievalService;
 
     private ChatResponse chunk(String text) {
         return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
@@ -46,10 +50,10 @@ class ChatServiceTest {
                 .thenReturn(Flux.just(chunk("你好"), chunk("，世界")));
         when(modelRouter.route("glm", "glm-5.1")).thenReturn(client);
 
-        ChatService service = new ChatService(modelRouter, messageMapper);
+        ChatService service = new ChatService(modelRouter, messageMapper, ragRetrievalService);
 
         Flux<ServerSentEvent<String>> flux =
-                service.stream("glm", "glm-5.1", 500L, "在吗");
+                service.stream("glm", "glm-5.1", 500L, "在吗", 100L, null);
 
         List<ServerSentEvent<String>> events = flux.collectList().block();
         assertThat(events).isNotNull();
@@ -73,10 +77,10 @@ class ChatServiceTest {
                 .thenReturn(Flux.just(chunk("半截")).concatWith(Flux.error(new RuntimeException("上游超时"))));
         when(modelRouter.route("glm", "glm-5.1")).thenReturn(client);
 
-        ChatService service = new ChatService(modelRouter, messageMapper);
+        ChatService service = new ChatService(modelRouter, messageMapper, ragRetrievalService);
 
         Flux<ServerSentEvent<String>> flux =
-                service.stream("glm", "glm-5.1", 501L, "问题");
+                service.stream("glm", "glm-5.1", 501L, "问题", 100L, null);
 
         List<ServerSentEvent<String>> events = flux.collectList().block();
         assertThat(events).isNotNull();

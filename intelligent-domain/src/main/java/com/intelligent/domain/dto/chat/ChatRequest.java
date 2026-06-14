@@ -18,4 +18,6 @@ public class ChatRequest {
 
     @NotBlank(message = "model 不能为空")
     private String model;
+
+    private Long kbId;   // 可选：指定知识库做 RAG 检索增强
 }

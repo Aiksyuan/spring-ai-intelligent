@@ -1,8 +1,10 @@
 package com.intelligent.server.controller;
 
 import com.intelligent.ai.model.ModelRouter;
+import com.intelligent.ai.rag.TestEmbeddingModel;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,12 +18,16 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -47,11 +53,25 @@ class ChatFlowTest {
     @ServiceConnection
     static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.4");
 
+    @Container
+    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis/redis-stack:latest"))
+            .withExposedPorts(6379);
+
+    @DynamicPropertySource
+    static void props(DynamicPropertyRegistry r) {
+        r.add("app.rag.vector-store.host", redis::getHost);
+        r.add("app.rag.vector-store.port", () -> redis.getMappedPort(6379));
+    }
+
     @Autowired
     MockMvc mockMvc;
 
     @TestConfiguration
     static class MockModelConfig {
+        @Bean
+        @Primary
+        EmbeddingModel testEmbeddingModel() { return new TestEmbeddingModel(); }
+
         @Bean
         @Primary
         ModelRouter mockModelRouter() {

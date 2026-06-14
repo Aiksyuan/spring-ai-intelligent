@@ -2,6 +2,7 @@ package com.intelligent.ai.chat;
 
 import cn.hutool.core.util.IdUtil;
 import com.intelligent.ai.model.ModelRouter;
+import com.intelligent.ai.rag.RagRetrievalService;
 import com.intelligent.domain.entity.Message;
 import com.intelligent.domain.mapper.MessageMapper;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -17,14 +18,18 @@ public class ChatService {
 
     private final ModelRouter modelRouter;
     private final MessageMapper messageMapper;
+    private final RagRetrievalService ragRetrievalService;
 
-    public ChatService(ModelRouter modelRouter, MessageMapper messageMapper) {
+    public ChatService(ModelRouter modelRouter, MessageMapper messageMapper,
+                       RagRetrievalService ragRetrievalService) {
         this.modelRouter = modelRouter;
         this.messageMapper = messageMapper;
+        this.ragRetrievalService = ragRetrievalService;
     }
 
     public Flux<ServerSentEvent<String>> stream(String provider, String model,
-                                                Long conversationId, String content) {
+                                                Long conversationId, String content,
+                                                Long userId, Long kbId) {
         // 整体包进 defer，使落库等副作用在订阅时（而非装配时）执行，且按订阅隔离累积状态
         return Flux.defer(() -> {
             // 1. 落库 user 消息
@@ -34,10 +39,15 @@ public class ChatService {
             long assistantId = IdUtil.getSnowflakeNextId();
             AtomicReference<ChatResponse> last = new AtomicReference<>();
 
-            Flux<ServerSentEvent<String>> body = modelRouter.route(provider, model)
+            var spec = modelRouter.route(provider, model)
                     .prompt()
                     .user(content)
-                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(conversationId)))
+                    .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(conversationId)));
+            if (kbId != null) {
+                spec = spec.advisors(ragRetrievalService.buildKbAdvisor(kbId, userId));
+            }
+
+            Flux<ServerSentEvent<String>> body = spec
                     .stream()
                     .chatResponse()
                     .mapNotNull(resp -> {
