@@ -38,7 +38,7 @@ const nickname = ref('');
 const loading = ref(false);
 
 async function submit() {
-  if (!username.value || !password.value) {
+  if (!username.value.trim() || !password.value.trim()) {
     ElMessage.warning('请输入用户名和密码');
     return;
   }
