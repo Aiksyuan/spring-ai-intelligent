@@ -28,6 +28,7 @@ export const useConversationStore = defineStore('conversation', {
     async select(id) {
       this.currentId = id;
       this.streaming = false; // 切换会话即不再处于（前一会话的）流式状态，避免 UI 永久锁定
+      this.streamingConversationId = null; // 清掉旧流归属，保持不变量清晰
       this.messages = [];
       const msgs = await convApi.listMessages(id);
       // 快速连续切换时，只采用仍是当前会话的那次加载结果，避免旧请求后到覆盖

@@ -1,5 +1,6 @@
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { dispatchSseEvent } from '../utils/sse.js';
+import { buildAuthHeader } from './client.js';
 
 /**
  * 发起流式问答。handlers: { onMessage, onDone, onError }
@@ -7,12 +8,12 @@ import { dispatchSseEvent } from '../utils/sse.js';
  */
 export function streamChat(req, handlers) {
   const controller = new AbortController();
-  const token = localStorage.getItem('token');
+  // 复用 client.js 的鉴权头构造（SSE 不走 axios 拦截器，但 token 来源/key 与之统一）
   fetchEventSource('/api/chat/stream', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...buildAuthHeader(),
     },
     body: JSON.stringify(req),
     signal: controller.signal,
