@@ -24,7 +24,7 @@ public class ChatService {
     }
 
     public Flux<ServerSentEvent<String>> stream(String provider, String model,
-                                                Long conversationId, String content, Long userId) {
+                                                Long conversationId, String content) {
         // 整体包进 defer，使落库等副作用在订阅时（而非装配时）执行，且按订阅隔离累积状态
         return Flux.defer(() -> {
             // 1. 落库 user 消息

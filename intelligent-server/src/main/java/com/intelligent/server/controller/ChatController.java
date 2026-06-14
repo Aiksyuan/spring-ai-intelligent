@@ -1,7 +1,6 @@
 package com.intelligent.server.controller;
 
 import com.intelligent.ai.chat.ChatService;
-import com.intelligent.common.context.UserContext;
 import com.intelligent.domain.dto.chat.ChatRequest;
 import com.intelligent.server.service.ConversationService;
 import jakarta.validation.Valid;
@@ -24,10 +23,10 @@ public class ChatController {
 
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<String>> stream(@RequestBody @Valid ChatRequest req) {
-        Long userId = UserContext.getUserId();
-        // 校验会话归属（抛 BizException 则由全局处理；SSE 建立前抛出即返回普通错误响应）
+        // 校验会话归属（内部用 UserContext 取当前用户；抛 BizException 则由全局处理，
+        // 此时 SSE 尚未建立，返回普通 JSON 错误响应）
         conversationService.verifyOwnership(req.getConversationId());
         return chatService.stream(req.getProvider(), req.getModel(),
-                req.getConversationId(), req.getContent(), userId);
+                req.getConversationId(), req.getContent());
     }
 }
