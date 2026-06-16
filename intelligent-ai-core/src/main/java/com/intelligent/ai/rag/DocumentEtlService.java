@@ -13,12 +13,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.annotation.Lazy;
+
 @Service
 public class DocumentEtlService {
 
     private final VectorStore vectorStore;
 
-    public DocumentEtlService(VectorStore vectorStore) {
+    // @Lazy：推迟向量库连接到首次摄入，启动不强依赖 Redis/Milvus
+    public DocumentEtlService(@Lazy VectorStore vectorStore) {
         this.vectorStore = vectorStore;
     }
 

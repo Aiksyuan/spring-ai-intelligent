@@ -11,9 +11,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import redis.clients.jedis.JedisPooled;
 
 @Configuration
+@Lazy // 向量库 bean 惰性化：启动不连 Redis/Milvus，首次 RAG 使用才连接建索引，
+      // 使无 RAG 的全上下文测试与不依赖向量库的本地启动无需向量库服务在线
 @EnableConfigurationProperties(RagProperties.class)
 public class VectorStoreConfig {
 

@@ -4,6 +4,7 @@ import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvi
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,7 +17,9 @@ public class RagRetrievalService {
     private final VectorStore vectorStore;
     private final RagProperties props;
 
-    public RagRetrievalService(VectorStore vectorStore, RagProperties props) {
+    // @Lazy：注入向量库代理，把真正的连接/建索引推迟到首次 RAG 使用，
+    // 使应用（及无 RAG 的全上下文测试）启动时不强依赖 Redis/Milvus 可用。
+    public RagRetrievalService(@Lazy VectorStore vectorStore, RagProperties props) {
         this.vectorStore = vectorStore;
         this.props = props;
     }
