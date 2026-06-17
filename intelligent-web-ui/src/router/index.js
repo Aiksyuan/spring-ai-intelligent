@@ -7,6 +7,8 @@ const router = createRouter({
     { path: '/', redirect: '/chat' },
     { path: '/login', name: 'login', component: () => import('../views/LoginView.vue') },
     { path: '/chat', name: 'chat', component: () => import('../views/ChatView.vue') },
+    { path: '/kb', name: 'kb', component: () => import('../views/KbListView.vue') },
+    { path: '/kb/:id', name: 'kb-detail', component: () => import('../views/KbDetailView.vue') },
   ],
 });
 
