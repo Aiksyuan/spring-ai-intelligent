@@ -1,0 +1,54 @@
+### 登录
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "demo", "password": "demo123456"}
+
+### 建知识库
+POST http://localhost:8080/api/kb
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "测试知识库", "description": "RAG 测试"}
+
+### 查知识库列表
+GET http://localhost:8080/api/kb
+Authorization: Bearer {{token}}
+
+### 上传文档（需真实 DASHSCOPE_API_KEY 才能向量化成功）
+POST http://localhost:8080/api/kb/{{kbId}}/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----b
+
+------b
+Content-Disposition: form-data; name="file"; filename="note.txt"
+Content-Type: text/plain
+
+检索增强生成 RAG 是把外部知识注入大模型的技术。它通过检索外部知识库来增强大模型的回答质量。
+------b--
+
+### 文档列表（看 status：PARSING → READY / FAILED）
+GET http://localhost:8080/api/kb/{{kbId}}/documents
+Authorization: Bearer {{token}}
+
+### 检索调试
+POST http://localhost:8080/api/kb/{{kbId}}/search
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"query": "什么是 RAG", "topK": 5}
+
+### RAG 问答（流式，content 走知识库检索）
+POST http://localhost:8080/api/chat/stream
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"conversationId": {{convId}}, "content": "根据知识库解释 RAG", "provider": "glm", "model": "glm-5.1", "kbId": {{kbId}}}
+
+### 删除文档
+DELETE http://localhost:8080/api/kb/{{kbId}}/documents/{{docId}}
+Authorization: Bearer {{token}}
+
+### 删除知识库（级联删文档和向量）
+DELETE http://localhost:8080/api/kb/{{kbId}}
+Authorization: Bearer {{token}}
