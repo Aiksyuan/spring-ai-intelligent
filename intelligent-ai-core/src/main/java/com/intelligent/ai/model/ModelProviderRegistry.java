@@ -26,6 +26,7 @@ public class ModelProviderRegistry {
             OpenAiApi api = OpenAiApi.builder()
                     .baseUrl(provider.getBaseUrl())
                     .apiKey(provider.getApiKey())
+                    .completionsPath("/chat/completions")
                     .build();
             for (ModelProviderProperties.ModelEntry entry : provider.getModels()) {
                 OpenAiChatModel chatModel = OpenAiChatModel.builder()
