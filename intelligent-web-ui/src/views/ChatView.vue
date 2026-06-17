@@ -96,7 +96,13 @@ function onSend(content) {
   store.pushUser(content);
   store.startAssistant();
   currentStream = streamChat(
-    { conversationId: store.currentId, content, provider, model },
+    {
+      conversationId: store.currentId,
+      content,
+      provider,
+      model,
+      kbId: store.currentKbId ?? undefined,
+    },
     {
       onMessage: (t) => store.appendDelta(t),
       onDone: () => {
