@@ -7,6 +7,7 @@ export const useConversationStore = defineStore('conversation', {
     conversations: [],
     models: [],
     currentId: null,
+    currentKbId: null,
     messages: [],
     streaming: false,
     // 记录当前流式输出归属哪个会话，防止切换会话后旧流的增量串到新会话
@@ -25,8 +26,12 @@ export const useConversationStore = defineStore('conversation', {
       await this.select(conv.id);
       return conv;
     },
+    setKb(kbId) {
+      this.currentKbId = kbId;
+    },
     async select(id) {
       this.currentId = id;
+      this.currentKbId = null;
       this.streaming = false; // 切换会话即不再处于（前一会话的）流式状态，避免 UI 永久锁定
       this.streamingConversationId = null; // 清掉旧流归属，保持不变量清晰
       this.messages = [];
