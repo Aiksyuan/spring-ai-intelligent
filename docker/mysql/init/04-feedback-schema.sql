@@ -6,4 +6,4 @@ CREATE TABLE IF NOT EXISTS t_message_feedback (
     created_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP                             COMMENT '创建时间',
     updated_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     UNIQUE KEY uk_message_user (message_id, user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息反馈';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '消息反馈';
