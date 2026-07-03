@@ -25,4 +25,7 @@ public interface MessageMapper {
             "WHERE m.conversation_id = #{conversationId} ORDER BY m.id ASC")
     List<MessageVO> listByConversationWithFeedback(@Param("conversationId") Long conversationId,
                                                    @Param("userId") Long userId);
+
+    @Select("SELECT * FROM t_message WHERE id = #{id}")
+    Message selectById(Long id);
 }

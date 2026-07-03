@@ -9,6 +9,7 @@ import com.intelligent.domain.dto.chat.ConversationVO;
 import com.intelligent.domain.dto.chat.CreateConversationRequest;
 import com.intelligent.domain.dto.chat.MessageVO;
 import com.intelligent.domain.entity.Conversation;
+import com.intelligent.domain.entity.Message;
 import com.intelligent.domain.mapper.ConversationMapper;
 import com.intelligent.domain.mapper.MessageMapper;
 import lombok.RequiredArgsConstructor;
@@ -57,9 +58,11 @@ public class ConversationService {
 
     public List<MessageVO> messages(Long id) {
         verifyOwnership(id);
-        return messageMapper.listByConversation(id).stream()
-                .map(MessageVO::from)
-                .toList();
+        return messageMapper.listByConversationWithFeedback(id, UserContext.getUserId());
+    }
+
+    public Message getMessageById(Long id) {
+        return messageMapper.selectById(id);
     }
 
     /** 校验会话归属当前用户，供查消息/发消息复用。 */
