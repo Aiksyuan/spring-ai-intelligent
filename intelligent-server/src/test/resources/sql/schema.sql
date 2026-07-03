@@ -58,3 +58,13 @@ CREATE TABLE IF NOT EXISTS t_kb_document (
     updated_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_kb (kb_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '知识库文档';
+
+CREATE TABLE IF NOT EXISTS t_message_feedback (
+    id           BIGINT   NOT NULL PRIMARY KEY,
+    message_id   BIGINT   NOT NULL,
+    user_id      BIGINT   NOT NULL,
+    value        TINYINT  NOT NULL,
+    created_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_message_user (message_id, user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息反馈';
