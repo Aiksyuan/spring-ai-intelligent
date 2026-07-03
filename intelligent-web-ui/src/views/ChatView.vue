@@ -114,8 +114,9 @@ function onSend(content) {
     },
     {
       onMessage: (t) => store.appendDelta(t),
-      onDone: () => {
+      onDone: (data) => {
         currentStream = null;
+        if (data?.messageId) store.replaceLastAssistantId(data.messageId);
         store.finishStreaming();
       },
       onError: (msg) => {
