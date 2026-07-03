@@ -1,6 +1,7 @@
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { dispatchSseEvent } from '../utils/sse.js';
 import { buildAuthHeader } from './client.js';
+import client from './client.js';
 
 /**
  * 发起流式问答。handlers: { onMessage, onDone, onError }
@@ -33,4 +34,11 @@ export function streamChat(req, handlers) {
     // onerror 已通知 UI；这里吞掉 fetchEventSource 抛出的拒绝，避免未处理的 Promise rejection
   });
   return controller;
+}
+
+/**
+ * 提交消息反馈。value=1 点赞，value=-1 踩，同值再次调用撤销。
+ */
+export function submitFeedback(messageId, value) {
+  return client.post(`/messages/${messageId}/feedback`, { value });
 }

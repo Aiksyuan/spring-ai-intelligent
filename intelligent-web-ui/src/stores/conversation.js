@@ -76,5 +76,19 @@ export const useConversationStore = defineStore('conversation', {
       this.streaming = false;
       this.streamingConversationId = null;
     },
+    async submitFeedback(messageId, value) {
+      const { submitFeedback: apiFeedback } = await import('../api/chat.js');
+      const msg = this.messages.find((m) => m.id === messageId || m.id === String(messageId));
+      const prev = msg?.feedback ?? null;
+      if (msg) {
+        msg.feedback = msg.feedback === value ? null : value;
+      }
+      try {
+        await apiFeedback(messageId, value);
+      } catch (e) {
+        if (msg) msg.feedback = prev;
+        throw e;
+      }
+    },
   },
 });
