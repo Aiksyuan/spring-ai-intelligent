@@ -20,7 +20,7 @@ spring:
           jdbc:
             initialize-schema: always
     dashscope:
-      api-key: GLM_KEY_REMOVED
+      api-key: DASHSCOPE_KEY_REMOVED
       embedding:
         options:
           model: text-embedding-v3
@@ -60,6 +60,16 @@ app:
           - name: minimax-3
             vision: false
             tools: true
+      - name: deepseek
+        base-url: https://api.deepseek.com
+        api-key: ${DEEPSEEK_API_KEY:DEEPSEEK_KEY_REMOVED}
+        models:
+          - name: deepseek-chat
+            vision: false
+            tools: true
+          - name: deepseek-reasoner
+            vision: false
+            tools: false
 
 logging:
   level:

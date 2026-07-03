@@ -7,6 +7,7 @@
         @new="onNew"
         @select="onSelect"
         @delete="onDelete"
+        @rename="onRename"
       />
     </el-aside>
     <el-container>
@@ -70,6 +71,14 @@ async function onNew() {
   if (!currentModel.value) { ElMessage.warning('请先选择模型'); return; }
   const [provider, model] = splitModel(currentModel.value);
   await store.create(provider, model);
+}
+
+async function onRename({ id, title }) {
+  try {
+    await store.rename(id, title);
+  } catch (e) {
+    ElMessage.error(e.message);
+  }
 }
 
 async function onDelete(id) {

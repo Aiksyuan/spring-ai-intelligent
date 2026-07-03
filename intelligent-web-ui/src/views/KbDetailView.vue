@@ -1,10 +1,13 @@
 <template>
   <div class="kb-detail-page">
     <div class="kb-detail-header">
-      <el-breadcrumb separator="/">
-        <el-breadcrumb-item :to="{ path: '/kb' }">知识库</el-breadcrumb-item>
-        <el-breadcrumb-item>{{ kbName }}</el-breadcrumb-item>
-      </el-breadcrumb>
+      <div style="display:flex;align-items:center;gap:12px">
+        <el-button link @click="router.push('/chat')">&larr; 返回会话</el-button>
+        <el-breadcrumb separator="/">
+          <el-breadcrumb-item :to="{ path: '/kb' }">知识库</el-breadcrumb-item>
+          <el-breadcrumb-item>{{ kbName }}</el-breadcrumb-item>
+        </el-breadcrumb>
+      </div>
       <el-upload
         :before-upload="onUpload"
         :show-file-list="false"

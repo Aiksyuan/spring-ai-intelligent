@@ -1,7 +1,10 @@
 <template>
   <div class="kb-list-page">
     <div class="kb-page-header">
-      <h2>知识库</h2>
+      <div style="display:flex;align-items:center;gap:12px">
+        <el-button link @click="router.push('/chat')">&larr; 返回会话</el-button>
+        <h2>知识库</h2>
+      </div>
       <el-button type="primary" @click="showCreate = true">新建</el-button>
     </div>
 
