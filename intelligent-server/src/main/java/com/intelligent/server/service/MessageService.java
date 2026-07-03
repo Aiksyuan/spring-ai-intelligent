@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.intelligent.common.context.UserContext;
 import com.intelligent.common.exception.BizException;
 import com.intelligent.common.result.ErrorCode;
+import com.intelligent.domain.entity.Message;
 import com.intelligent.domain.entity.MessageFeedback;
 import com.intelligent.domain.mapper.MessageFeedbackMapper;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class MessageService {
             throw new BizException(ErrorCode.BAD_REQUEST, "value 只能为 1 或 -1");
         }
 
-        com.intelligent.domain.entity.Message message = conversationService.getMessageById(messageId);
+        Message message = conversationService.getMessageById(messageId);
         if (message == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "消息不存在");
         }
