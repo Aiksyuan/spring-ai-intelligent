@@ -14,9 +14,15 @@ export function dispatchSseEvent({ event, data }, handlers) {
         handlers.onError?.('完成事件解析失败');
       }
       break;
-    case 'error':
-      handlers.onError?.(data);
+    case 'error': {
+      try {
+        const parsed = JSON.parse(data);
+        handlers.onError?.(parsed.error ?? data, parsed);
+      } catch {
+        handlers.onError?.(data, null);
+      }
       break;
+    }
     default:
       // tool 等未知事件本阶段忽略
       break;

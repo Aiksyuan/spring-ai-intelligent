@@ -69,7 +69,7 @@ public class ChatService {
                     }))
                     .onErrorResume(err -> {
                         insertAssistant(assistantId, conversationId, full.toString(), null, true);
-                        return Flux.just(sse(SseEvent.ERROR, readable(err)));
+                        return Flux.just(sse(SseEvent.ERROR, errorJson(assistantId, err)));
                     });
         });
     }
@@ -113,7 +113,12 @@ public class ChatService {
         return "{\"messageId\":\"" + messageId + "\",\"usage\":" + (usage == null ? "null" : usage) + "}";
     }
 
-    private static String readable(Throwable err) {
-        return "对话生成失败：" + (err.getMessage() == null ? err.getClass().getSimpleName() : err.getMessage());
+    private static String errorJson(long messageId, Throwable err) {
+        String msg = "对话生成失败：" + (err.getMessage() == null ? err.getClass().getSimpleName() : err.getMessage());
+        return "{\"messageId\":\"" + messageId + "\",\"error\":" + jsonString(msg) + "}";
+    }
+
+    private static String jsonString(String s) {
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 }

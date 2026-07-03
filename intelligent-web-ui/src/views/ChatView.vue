@@ -119,9 +119,10 @@ function onSend(content) {
         if (data?.messageId) store.replaceLastAssistantId(data.messageId);
         store.finishStreaming();
       },
-      onError: (msg) => {
+      onError: (msg, data) => {
         currentStream = null;
         store.appendDelta(`\n\n[错误] ${msg}`);
+        if (data?.messageId) store.replaceLastAssistantId(data.messageId);
         store.finishStreaming();
       },
     },
