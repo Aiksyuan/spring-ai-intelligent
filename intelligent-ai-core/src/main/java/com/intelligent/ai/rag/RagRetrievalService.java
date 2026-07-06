@@ -41,6 +41,10 @@ public class RagRetrievalService {
                 .toList();
     }
 
+    public List<SearchHit> search(Long kbId, Long userId, String query) {
+        return search(kbId, userId, query, props.getRetrieval().getTopK());
+    }
+
     /** 构造带 kb+user 过滤的 RAG advisor，供 ChatService 在 kbId 存在时挂载。 */
     public QuestionAnswerAdvisor buildKbAdvisor(Long kbId, Long userId) {
         return QuestionAnswerAdvisor.builder(vectorStore)

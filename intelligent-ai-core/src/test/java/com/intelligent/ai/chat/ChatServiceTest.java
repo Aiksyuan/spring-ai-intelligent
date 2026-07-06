@@ -53,7 +53,7 @@ class ChatServiceTest {
         ChatService service = new ChatService(modelRouter, messageMapper, ragRetrievalService);
 
         Flux<ServerSentEvent<String>> flux =
-                service.stream("glm", "glm-5.1", 500L, "在吗", 100L, null);
+                service.stream("glm", "glm-5.1", 500L, "在吗", 100L, null, null);
 
         List<ServerSentEvent<String>> events = flux.collectList().block();
         assertThat(events).isNotNull();
@@ -80,7 +80,7 @@ class ChatServiceTest {
         ChatService service = new ChatService(modelRouter, messageMapper, ragRetrievalService);
 
         Flux<ServerSentEvent<String>> flux =
-                service.stream("glm", "glm-5.1", 501L, "问题", 100L, null);
+                service.stream("glm", "glm-5.1", 501L, "问题", 100L, null, null);
 
         List<ServerSentEvent<String>> events = flux.collectList().block();
         assertThat(events).isNotNull();

@@ -33,6 +33,6 @@ public class ChatController {
             knowledgeBaseService.verifyOwnership(req.getKbId());
         }
         return chatService.stream(req.getProvider(), req.getModel(),
-                req.getConversationId(), req.getContent(), userId, req.getKbId());
+                req.getConversationId(), req.getContent(), userId, req.getKbId(), null);
     }
 }

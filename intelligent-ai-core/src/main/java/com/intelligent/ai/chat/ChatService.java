@@ -11,6 +11,7 @@ import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Service
@@ -29,22 +30,27 @@ public class ChatService {
 
     public Flux<ServerSentEvent<String>> stream(String provider, String model,
                                                 Long conversationId, String content,
-                                                Long userId, Long kbId) {
-        // 整体包进 defer，使落库等副作用在订阅时（而非装配时）执行，且按订阅隔离累积状态
+                                                Long userId, Long kbId,
+                                                String systemPrompt) {
         return Flux.defer(() -> {
-            // 1. 落库 user 消息
-            insertMessage(conversationId, "user", content, null, false);
+            insertMessage(conversationId, "user", content, null, false, null);
 
             StringBuilder full = new StringBuilder();
             long assistantId = IdUtil.getSnowflakeNextId();
             AtomicReference<ChatResponse> last = new AtomicReference<>();
 
+            List<RagRetrievalService.SearchHit> hits =
+                    kbId != null ? ragRetrievalService.search(kbId, userId, content) : List.of();
+
+            String combinedSystem = buildCombinedSystem(systemPrompt, hits);
+            String sourcesJson = hits.isEmpty() ? null : buildSourcesJson(hits);
+
             var spec = modelRouter.route(provider, model)
                     .prompt()
                     .user(content)
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(conversationId)));
-            if (kbId != null) {
-                spec = spec.advisors(ragRetrievalService.buildKbAdvisor(kbId, userId));
+            if (combinedSystem != null) {
+                spec = spec.system(combinedSystem);
             }
 
             Flux<ServerSentEvent<String>> body = spec
@@ -54,9 +60,7 @@ public class ChatService {
                         last.set(resp);
                         String delta = resp.getResult() != null && resp.getResult().getOutput() != null
                                 ? resp.getResult().getOutput().getText() : null;
-                        if (delta == null || delta.isEmpty()) {
-                            return null;
-                        }
+                        if (delta == null || delta.isEmpty()) return null;
                         full.append(delta);
                         return sse(SseEvent.MESSAGE, delta);
                     });
@@ -64,17 +68,55 @@ public class ChatService {
             return body
                     .concatWith(Flux.defer(() -> {
                         String usageJson = usageJson(last.get());
-                        insertAssistant(assistantId, conversationId, full.toString(), usageJson, false);
-                        return Flux.just(sse(SseEvent.DONE, doneJson(assistantId, last.get())));
+                        insertMessage(conversationId, "assistant", full.toString(), usageJson, false, sourcesJson);
+                        return Flux.just(sse(SseEvent.DONE, doneJson(assistantId, last.get(), sourcesJson)));
                     }))
                     .onErrorResume(err -> {
-                        insertAssistant(assistantId, conversationId, full.toString(), null, true);
+                        insertMessage(conversationId, "assistant", full.toString(), null, true, sourcesJson);
                         return Flux.just(sse(SseEvent.ERROR, errorJson(assistantId, err)));
                     });
         });
     }
 
-    private void insertMessage(Long convId, String role, String content, String usage, boolean interrupted) {
+    private static String buildCombinedSystem(String userSystem, List<RagRetrievalService.SearchHit> hits) {
+        String citation = hits.isEmpty() ? null : buildCitationSystem(hits);
+        if (userSystem != null && !userSystem.isBlank() && citation != null) {
+            return userSystem.strip() + "\n\n" + citation;
+        } else if (citation != null) {
+            return citation;
+        } else if (userSystem != null && !userSystem.isBlank()) {
+            return userSystem.strip();
+        }
+        return null;
+    }
+
+    private static String buildCitationSystem(List<RagRetrievalService.SearchHit> hits) {
+        StringBuilder sb = new StringBuilder(
+                "以下是检索到的参考资料，请根据其内容回答用户问题，并在回答中用 [1]、[2] 等标注引用来源编号。" +
+                "若资料中无相关信息，请直接说明。\n\n");
+        for (int i = 0; i < hits.size(); i++) {
+            sb.append("[").append(i + 1).append("] 文件名：").append(hits.get(i).filename()).append("\n");
+            sb.append("内容：").append(hits.get(i).content()).append("\n\n");
+        }
+        return sb.toString().trim();
+    }
+
+    private static String buildSourcesJson(List<RagRetrievalService.SearchHit> hits) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < hits.size(); i++) {
+            if (i > 0) sb.append(",");
+            String excerpt = hits.get(i).content();
+            if (excerpt.length() > 200) excerpt = excerpt.substring(0, 200);
+            sb.append("{\"index\":").append(i + 1)
+              .append(",\"filename\":").append(jsonString(hits.get(i).filename()))
+              .append(",\"excerpt\":").append(jsonString(excerpt))
+              .append("}");
+        }
+        return sb.append("]").toString();
+    }
+
+    private void insertMessage(Long convId, String role, String content,
+                               String usage, boolean interrupted, String sourcesJson) {
         Message m = new Message();
         m.setId(IdUtil.getSnowflakeNextId());
         m.setConversationId(convId);
@@ -82,17 +124,7 @@ public class ChatService {
         m.setContent(content);
         m.setTokenUsage(usage);
         m.setInterrupted(interrupted);
-        messageMapper.insert(m);
-    }
-
-    private void insertAssistant(long id, Long convId, String content, String usage, boolean interrupted) {
-        Message m = new Message();
-        m.setId(id);
-        m.setConversationId(convId);
-        m.setRole("assistant");
-        m.setContent(content);
-        m.setTokenUsage(usage);
-        m.setInterrupted(interrupted);
+        m.setSourcesJson(sourcesJson);
         messageMapper.insert(m);
     }
 
@@ -101,16 +133,15 @@ public class ChatService {
     }
 
     private static String usageJson(ChatResponse resp) {
-        if (resp == null || resp.getMetadata() == null || resp.getMetadata().getUsage() == null) {
-            return null;
-        }
+        if (resp == null || resp.getMetadata() == null || resp.getMetadata().getUsage() == null) return null;
         var u = resp.getMetadata().getUsage();
         return "{\"prompt\":" + u.getPromptTokens() + ",\"completion\":" + u.getCompletionTokens() + "}";
     }
 
-    private static String doneJson(long messageId, ChatResponse resp) {
+    private static String doneJson(long messageId, ChatResponse resp, String sourcesJson) {
         String usage = usageJson(resp);
-        return "{\"messageId\":\"" + messageId + "\",\"usage\":" + (usage == null ? "null" : usage) + "}";
+        String sources = sourcesJson != null ? ",\"sources\":" + sourcesJson : "";
+        return "{\"messageId\":\"" + messageId + "\",\"usage\":" + (usage == null ? "null" : usage) + sources + "}";
     }
 
     private static String errorJson(long messageId, Throwable err) {
