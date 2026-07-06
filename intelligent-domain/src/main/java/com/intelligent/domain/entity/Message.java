@@ -25,5 +25,7 @@ public class Message {
     /** 流式生成是否中断（出错或被用户终止） */
     private Boolean interrupted;
 
+    private String sourcesJson;
+
     private LocalDateTime createdTime;
 }
