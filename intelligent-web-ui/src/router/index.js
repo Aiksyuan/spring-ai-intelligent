@@ -9,6 +9,7 @@ const router = createRouter({
     { path: '/chat', name: 'chat', component: () => import('../views/ChatView.vue') },
     { path: '/kb', name: 'kb', component: () => import('../views/KbListView.vue') },
     { path: '/kb/:id', name: 'kb-detail', component: () => import('../views/KbDetailView.vue') },
+    { path: '/settings', name: 'settings', component: () => import('../views/SettingsView.vue') },
   ],
 });
 

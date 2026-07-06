@@ -5,6 +5,7 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: localStorage.getItem('token') || '',
     user: null,
+    systemPrompt: '',
   }),
   getters: {
     isAuthenticated: (state) => !!state.token,
@@ -23,6 +24,16 @@ export const useAuthStore = defineStore('auth', {
       this.token = '';
       this.user = null;
       localStorage.removeItem('token');
+    },
+    async loadSettings() {
+      const { getSettings } = await import('../api/user.js');
+      const resp = await getSettings();
+      this.systemPrompt = resp?.systemPrompt ?? '';
+    },
+    async saveSettings(systemPrompt) {
+      const { saveSettings } = await import('../api/user.js');
+      await saveSettings(systemPrompt);
+      this.systemPrompt = systemPrompt;
     },
   },
 });

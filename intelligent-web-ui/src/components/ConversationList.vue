@@ -18,12 +18,16 @@
         <el-icon><Collection /></el-icon>
         知识库
       </router-link>
+      <router-link to="/settings" class="kb-nav-link">
+        <el-icon><Setting /></el-icon>
+        设置
+      </router-link>
     </div>
   </div>
 </template>
 
 <script setup>
-import { Delete, Edit, Collection } from '@element-plus/icons-vue';
+import { Delete, Edit, Collection, Setting } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
 defineProps({ conversations: Array, currentId: String });
 const emit = defineEmits(['new', 'select', 'delete', 'rename']);
