@@ -3,6 +3,8 @@ package com.intelligent.server.controller;
 import com.intelligent.ai.chat.ChatService;
 import com.intelligent.common.context.UserContext;
 import com.intelligent.domain.dto.chat.ChatRequest;
+import com.intelligent.domain.entity.User;
+import com.intelligent.domain.mapper.UserMapper;
 import com.intelligent.server.service.ConversationService;
 import com.intelligent.server.service.KnowledgeBaseService;
 import jakarta.validation.Valid;
@@ -23,6 +25,7 @@ public class ChatController {
     private final ChatService chatService;
     private final ConversationService conversationService;
     private final KnowledgeBaseService knowledgeBaseService;
+    private final UserMapper userMapper;
 
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<String>> stream(@RequestBody @Valid ChatRequest req) {
@@ -32,7 +35,9 @@ public class ChatController {
         if (req.getKbId() != null) {
             knowledgeBaseService.verifyOwnership(req.getKbId());
         }
+        User user = userMapper.selectById(userId);
+        String systemPrompt = user != null ? user.getSystemPrompt() : null;
         return chatService.stream(req.getProvider(), req.getModel(),
-                req.getConversationId(), req.getContent(), userId, req.getKbId(), null);
+                req.getConversationId(), req.getContent(), userId, req.getKbId(), systemPrompt);
     }
 }
