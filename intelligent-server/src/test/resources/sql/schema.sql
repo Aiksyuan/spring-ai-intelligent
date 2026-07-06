@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS t_user (
     password     VARCHAR(100) NOT NULL,
     nickname     VARCHAR(64)  NULL,
     status       TINYINT      NOT NULL DEFAULT 1,
+    system_prompt TEXT NULL,
     created_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_username (username)
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS t_message (
     media_url       VARCHAR(512) NULL,
     token_usage     VARCHAR(128) NULL,
     interrupted     TINYINT     NOT NULL DEFAULT 0,
+    sources_json  TEXT NULL,
     created_time    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_conversation (conversation_id, id)
 ) ENGINE = InnoDB
