@@ -3,6 +3,15 @@
     <div v-for="m in messages" :key="m.id" :class="['msg', m.role]">
       <div class="bubble" v-html="render(m.content)"></div>
       <span v-if="m.interrupted" class="interrupted">（已中断）</span>
+      <el-collapse v-if="m.role === 'assistant' && m.sources && m.sources.length" class="sources-collapse">
+        <el-collapse-item title="参考来源" name="sources">
+          <div v-for="s in m.sources" :key="s.index" class="source-item">
+            <span class="source-index">[{{ s.index }}]</span>
+            <span class="source-filename">{{ s.filename }}</span>
+            <span class="source-excerpt">{{ s.excerpt }}</span>
+          </div>
+        </el-collapse-item>
+      </el-collapse>
       <div v-if="m.role === 'assistant'" class="feedback-bar">
         <span
           :class="['fb-btn', { active: m.feedback === 1 }]"
@@ -77,6 +86,11 @@ watch(
 .bubble { max-width: 70%; padding: 10px 14px; border-radius: 10px; background: #f0f2f5; }
 .msg.user .bubble { background: #d4e7ff; }
 .interrupted { font-size: 12px; color: #f56c6c; }
+.sources-collapse { margin-top: 8px; font-size: 12px; }
+.source-item { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; line-height: 1.4; }
+.source-index { color: #409eff; flex-shrink: 0; font-weight: 600; }
+.source-filename { color: #666; flex-shrink: 0; }
+.source-excerpt { color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .feedback-bar { display: flex; gap: 8px; margin-top: 4px; padding-left: 2px; }
 .fb-btn { display: inline-flex; align-items: center; color: #bbb; cursor: pointer; transition: color 0.15s; }
 .fb-btn:hover { color: #409eff; }

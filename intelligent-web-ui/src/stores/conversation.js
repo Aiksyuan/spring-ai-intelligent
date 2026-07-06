@@ -72,10 +72,11 @@ export const useConversationStore = defineStore('conversation', {
         last.content += text;
       }
     },
-    replaceLastAssistantId(realId) {
+    replaceLastAssistantId(realId, sources) {
       const last = this.messages[this.messages.length - 1];
       if (last && last.role === 'assistant' && String(last.id).startsWith('tmp-')) {
         last.id = String(realId);
+        if (sources) last.sources = sources;
       }
     },
     finishStreaming() {
