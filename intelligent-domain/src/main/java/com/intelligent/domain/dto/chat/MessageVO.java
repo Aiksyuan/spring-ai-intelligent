@@ -13,6 +13,8 @@ import java.util.List;
 @Data
 public class MessageVO {
 
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
     private Long id;
     private String role;
     private String content;
@@ -41,7 +43,7 @@ public class MessageVO {
     public List<Source> getSources() {
         if (sourcesJson == null || sourcesJson.isBlank()) return null;
         try {
-            return new ObjectMapper().readValue(sourcesJson, new TypeReference<List<Source>>() {});
+            return MAPPER.readValue(sourcesJson, new TypeReference<List<Source>>() {});
         } catch (Exception e) {
             return null;
         }
