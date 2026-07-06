@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS t_user (
     password     VARCHAR(100) NOT NULL,
     nickname     VARCHAR(64)  NULL,
     status       TINYINT      NOT NULL DEFAULT 1,
-    system_prompt TEXT NULL,
+    system_prompt TEXT NULL COMMENT '全局 system prompt，为空则不注入',
     created_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_username (username)
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS t_message (
     media_url       VARCHAR(512) NULL,
     token_usage     VARCHAR(128) NULL,
     interrupted     TINYINT     NOT NULL DEFAULT 0,
-    sources_json  TEXT NULL,
+    sources_json  TEXT NULL COMMENT 'RAG 引用来源 JSON，格式：[{"index":1,"filename":"...","excerpt":"..."}]',
     created_time    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_conversation (conversation_id, id)
 ) ENGINE = InnoDB
