@@ -20,7 +20,7 @@ spring:
           jdbc:
             initialize-schema: always
     dashscope:
-      api-key: DASHSCOPE_KEY_REMOVED
+      api-key: ${DASHSCOPE_API_KEY}
       embedding:
         options:
           model: text-embedding-v3
@@ -46,9 +46,19 @@ app:
     local-dir: ./data/uploads
   ai:
     providers:
+      - name: deepseek
+        base-url: https://api.deepseek.com
+        api-key: ${DEEPSEEK_API_KEY}
+        models:
+          - name: deepseek-chat
+            vision: false
+            tools: true
+          - name: deepseek-reasoner
+            vision: false
+            tools: false
       - name: glm
         base-url: https://open.bigmodel.cn/api/paas/v4
-        api-key: GLM_KEY_REMOVED
+        api-key: ${GLM_API_KEY}
         models:
           - name: glm-5.1
             vision: true
@@ -60,16 +70,6 @@ app:
           - name: minimax-3
             vision: false
             tools: true
-      - name: deepseek
-        base-url: https://api.deepseek.com
-        api-key: ${DEEPSEEK_API_KEY:DEEPSEEK_KEY_REMOVED}
-        models:
-          - name: deepseek-chat
-            vision: false
-            tools: true
-          - name: deepseek-reasoner
-            vision: false
-            tools: false
 
 logging:
   level:
